@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation Universe — Generate & Explore Possible Universes | 模拟宇宙</title>
+<meta name="description" content="A platform to design and run universes with different physics, logic, and resource rules. Watch life, intelligence, and civilization emerge from your choices. Bilingual EN / 中文.">
+<meta name="keywords" content="simulation universe, possible universes, alternate physics, cellular automaton, emergence, civilization simulation, 模拟宇宙, 可能宇宙, 涌现">
+<meta name="author" content="Gewenbo">
+<link rel="canonical" href="https://sim.psyverse.fun/">
+<link rel="alternate" hreflang="en" href="https://sim.psyverse.fun/">
+<link rel="alternate" hreflang="zh-CN" href="https://sim.psyverse.fun/">
+<link rel="alternate" hreflang="x-default" href="https://sim.psyverse.fun/">
+<meta property="og:title" content="Simulation Universe — Generate & Explore Possible Universes">
+<meta property="og:description" content="Design rules. Spawn a universe. Watch emergence. Compare timelines.">
+<meta property="og:url" content="https://sim.psyverse.fun/">
+<meta property="og:site_name" content="Psyverse">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simulation Universe">
+<meta name="twitter:description" content="Universe = Rules + Initial Conditions. Run it forward.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#06060e">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Simulation Universe","alternateName":"模拟宇宙","description":"A platform to generate and explore possible universes.","url":"https://sim.psyverse.fun/","inLanguage":["en","zh-CN"],"author":{"@type":"Person","name":"Gewenbo","url":"https://psyverse.fun/"},"publisher":{"@type":"Organization","name":"Psyverse","url":"https://psyverse.fun/"}}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2306060e'/><circle cx='10' cy='10' r='3' fill='%23ff7eb6'/><circle cx='22' cy='12' r='2.4' fill='%2356e6ff'/><circle cx='14' cy='22' r='2' fill='%23ffd166'/><circle cx='24' cy='22' r='2.6' fill='%23a78bfa'/><line x1='10' y1='10' x2='22' y2='12' stroke='%23ffffff' stroke-width='.5' opacity='.4'/><line x1='14' y1='22' x2='24' y2='22' stroke='%23ffffff' stroke-width='.5' opacity='.4'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://analytics-dashboard-two-blue.vercel.app/tracker.js" defer></script>
+<style>
+:root{
+  --void:#06060e; --abyss:#0d0d1c; --deep:#15152e; --rim:#1f1f3e;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.18);
+  --text:#e7e9f3; --dim:#9095b0; --faint:#56597a;
+  --u1:#ff7eb6;  /* universe 1 — pink */
+  --u2:#56e6ff;  /* universe 2 — cyan */
+  --u3:#ffd166;  /* universe 3 — gold */
+  --u4:#a78bfa;  /* universe 4 — violet */
+  --u5:#5ee2a0;  /* universe 5 — green */
+  --u6:#ff9d57;  /* universe 6 — amber */
+  --display:'Fraunces',serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);color:var(--text);
+  font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;
+  min-height:100vh;overflow-x:hidden;
+}
+body.zh{font-family:'Noto Sans SC',sans-serif;}
+body.zh .display{font-family:'Noto Serif SC',serif;}
+.display{font-family:var(--display);letter-spacing:-.02em;font-weight:500;}
+.mono{font-family:var(--mono);}
+a{color:var(--u2);text-decoration:none;}
+a:hover{color:var(--u1);}
+
+.bg-cosmos{position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(circle at 15% 20%,rgba(255,126,182,.05) 0%,transparent 45%),
+    radial-gradient(circle at 85% 30%,rgba(86,230,255,.05) 0%,transparent 45%),
+    radial-gradient(circle at 50% 80%,rgba(167,139,250,.05) 0%,transparent 50%),
+    var(--void);}
+canvas#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(6,6,14,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);}
+.nav-inner{max-width:1320px;margin:0 auto;padding:14px 32px;
+  display:flex;align-items:center;gap:20px;}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;}
+.brand-mark{width:36px;height:36px;border-radius:50%;
+  background:var(--abyss);border:1px solid var(--line-strong);position:relative;
+  overflow:hidden;}
+.brand-mark::before,.brand-mark::after{content:"";position:absolute;border-radius:50%;}
+.brand-mark::before{width:8px;height:8px;background:var(--u1);top:7px;left:7px;}
+.brand-mark::after{width:6px;height:6px;background:var(--u2);bottom:8px;right:8px;}
+.brand-mark span{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--u3);top:50%;left:50%;transform:translate(-50%,-50%);}
+.brand-text{font-family:var(--display);font-size:1.22rem;font-weight:500;letter-spacing:-.005em;}
+.nav-links{display:flex;gap:22px;margin-left:auto;}
+.nav-links a{color:var(--dim);font-size:.82rem;font-weight:500;
+  transition:color .15s;font-family:var(--mono);text-transform:lowercase;}
+.nav-links a:hover{color:var(--u1);}
+.lang-btn{padding:6px 14px;border:1px solid var(--line-strong);background:transparent;
+  color:var(--text);border-radius:999px;font-family:var(--mono);font-size:.78rem;cursor:pointer;
+  transition:all .15s;letter-spacing:.06em;}
+.lang-btn:hover{border-color:var(--u2);color:var(--u2);}
+@media(max-width:880px){.nav-links{display:none;}}
+
+section{padding:110px 32px;position:relative;}
+.wrap{max-width:1320px;margin:0 auto;}
+.eyebrow{display:inline-block;font-family:var(--mono);font-size:.74rem;
+  color:var(--u2);letter-spacing:.22em;text-transform:uppercase;
+  padding:5px 14px;border:1px solid var(--line-strong);border-radius:999px;
+  margin-bottom:24px;}
+h1{font-family:var(--display);font-size:clamp(2.6rem,6.5vw,5.6rem);
+  line-height:1;letter-spacing:-.025em;margin-bottom:24px;font-weight:500;}
+h1 .grad{background:linear-gradient(120deg,var(--u1) 0%,var(--u2) 35%,var(--u3) 70%,var(--u4));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+h2{font-family:var(--display);font-size:clamp(2rem,4.4vw,3.6rem);
+  line-height:1.05;letter-spacing:-.02em;margin-bottom:14px;font-weight:500;}
+h3{font-family:var(--display);font-size:1.5rem;font-weight:500;margin-bottom:8px;}
+h4{font-family:var(--mono);font-size:.74rem;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--u2);
+  margin-bottom:14px;}
+.lede{font-size:1.12rem;color:var(--dim);max-width:760px;line-height:1.7;}
+.lede em{color:var(--u3);font-style:italic;}
+.section-head{margin-bottom:48px;max-width:840px;}
+
+/* HERO */
+.hero{padding:170px 32px 80px;text-align:center;}
+.hero h1{margin:0 auto 26px;max-width:1100px;}
+.hero .lede{margin:0 auto 36px;font-size:1.18rem;}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn{padding:13px 26px;border-radius:999px;font-family:var(--mono);font-size:.84rem;
+  font-weight:500;cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;letter-spacing:.04em;}
+.btn-pri{background:var(--u2);color:var(--void);}
+.btn-pri:hover{background:var(--u1);}
+.btn-sec{background:transparent;border-color:var(--line-strong);color:var(--text);}
+.btn-sec:hover{border-color:var(--u2);color:var(--u2);}
+
+.formula-box{margin:60px auto 0;max-width:760px;padding:24px;background:var(--abyss);
+  border:1px solid var(--line);border-radius:12px;font-family:var(--mono);font-size:1rem;color:var(--dim);}
+.formula-box .label{font-size:.72rem;letter-spacing:.18em;color:var(--faint);margin-bottom:10px;}
+.formula-box b{color:var(--u3);}
+.formula-box .formula{font-size:1.2rem;color:var(--text);font-weight:500;}
+
+/* MODULE 1 — RULE DESIGNER */
+.rules-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;
+  display:grid;grid-template-columns:1fr 1.3fr;gap:30px;}
+@media(max-width:980px){.rules-stage{grid-template-columns:1fr;}}
+.rule-cat{margin-bottom:24px;}
+.rule-cat h5{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--u2);margin-bottom:12px;}
+.rule{padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;}
+.rule .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.rule .lbl{font-family:var(--display);font-size:.96rem;font-weight:500;}
+.rule .val{font-family:var(--mono);font-size:.92rem;color:var(--u3);font-weight:600;}
+.rule input[type=range]{-webkit-appearance:none;width:100%;height:4px;
+  background:var(--rim);border-radius:2px;outline:none;}
+.rule input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;background:var(--u2);border-radius:50%;cursor:pointer;}
+.rule .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.7rem;color:var(--faint);margin-top:4px;}
+.universe-summary{padding:24px;background:linear-gradient(135deg,var(--deep),var(--abyss));border:1px solid var(--line-strong);border-radius:12px;}
+.universe-summary .verdict{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--u2);margin-bottom:8px;}
+.universe-summary .name{font-family:var(--display);font-size:1.8rem;font-weight:600;margin-bottom:8px;color:var(--text);}
+.universe-summary .desc{color:var(--dim);font-size:.94rem;line-height:1.7;margin-bottom:18px;}
+.universe-summary .preview{margin-bottom:18px;height:120px;border-radius:8px;background:var(--void);border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.universe-summary .preview canvas{width:100%;height:100%;display:block;}
+.universe-summary .outcomes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.outcome{padding:10px;background:var(--void);border:1px solid var(--line);border-radius:8px;}
+.outcome .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;margin-bottom:3px;}
+.outcome .v{font-family:var(--display);font-size:1.1rem;color:var(--u3);font-weight:600;}
+.outcome.bad .v{color:var(--u1);}
+.outcome.maybe .v{color:var(--u3);}
+.outcome.good .v{color:var(--u5);}
+
+/* MODULE 2 — UNIVERSE GENERATOR */
+.gen-stage{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:880px){.gen-stage{grid-template-columns:1fr;}}
+.uni-card{padding:24px;background:var(--abyss);border:1px solid var(--line);border-radius:12px;
+  position:relative;overflow:hidden;cursor:pointer;transition:all .25s;border-top:3px solid;}
+.uni-card.u1{border-top-color:var(--u1);} .uni-card.u2{border-top-color:var(--u2);}
+.uni-card.u3{border-top-color:var(--u3);} .uni-card.u4{border-top-color:var(--u4);}
+.uni-card.u5{border-top-color:var(--u5);} .uni-card.u6{border-top-color:var(--u6);}
+.uni-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.4);}
+.uni-card .id{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;}
+.uni-card.u1 .id{color:var(--u1);} .uni-card.u2 .id{color:var(--u2);}
+.uni-card.u3 .id{color:var(--u3);} .uni-card.u4 .id{color:var(--u4);}
+.uni-card.u5 .id{color:var(--u5);} .uni-card.u6 .id{color:var(--u6);}
+.uni-card h4{font-family:var(--display);font-size:1.5rem;font-weight:500;margin:6px 0 8px;color:var(--text);text-transform:none;letter-spacing:-.005em;}
+.uni-card .tag{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin-bottom:12px;font-style:italic;}
+.uni-card p{color:var(--dim);font-size:.92rem;line-height:1.65;margin-bottom:14px;}
+.uni-card .specs{display:flex;flex-wrap:wrap;gap:6px;}
+.uni-card .spec{padding:3px 9px;font-family:var(--mono);font-size:.7rem;
+  background:var(--deep);border:1px solid var(--line);color:var(--dim);}
+.uni-card .verdict{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);
+  font-family:var(--mono);font-size:.78rem;color:var(--text);}
+.uni-card .verdict b{color:var(--u3);}
+
+/* MODULE 3 — EVOLUTION ENGINE */
+.evo-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.evo-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:18px;}
+.evo-select{padding:9px 14px;background:var(--deep);border:1px solid var(--line-strong);
+  border-radius:8px;color:var(--text);font-family:var(--mono);font-size:.84rem;outline:none;}
+.evo-btn{padding:9px 18px;background:var(--u2);color:var(--void);border:none;
+  font-family:var(--mono);font-size:.82rem;font-weight:500;cursor:pointer;border-radius:8px;letter-spacing:.04em;}
+.evo-btn.alt{background:transparent;border:1px solid var(--line-strong);color:var(--text);}
+.evo-btn.alt:hover{border-color:var(--u2);color:var(--u2);}
+.evo-info{margin-left:auto;font-family:var(--mono);font-size:.82rem;color:var(--dim);display:flex;gap:18px;flex-wrap:wrap;}
+.evo-info b{color:var(--u3);}
+.evo-canvas-wrap{background:var(--void);border:1px solid var(--line);border-radius:10px;overflow:hidden;height:480px;display:flex;align-items:center;justify-content:center;position:relative;}
+.evo-canvas-wrap canvas{display:block;}
+.evo-readout{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:740px){.evo-readout{grid-template-columns:repeat(2,1fr);}}
+.evo-stat{padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:8px;}
+.evo-stat .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;}
+.evo-stat .v{font-family:var(--display);font-size:1.5rem;color:var(--u3);font-weight:600;line-height:1;}
+
+/* MODULE 4 — OBSERVER MODE */
+.obs-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.obs-tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap;}
+.obs-tab{padding:7px 14px;background:var(--deep);border:1px solid var(--line);border-radius:999px;
+  font-family:var(--mono);font-size:.78rem;color:var(--dim);cursor:pointer;transition:all .15s;}
+.obs-tab.active,.obs-tab:hover{border-color:var(--u2);color:var(--u2);background:rgba(86,230,255,.06);}
+.timeline{position:relative;padding-left:30px;}
+.timeline::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--u1),var(--u2),var(--u3),var(--u4));}
+.timeline-event{position:relative;padding:18px 22px;background:var(--deep);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;border-left:3px solid;}
+.timeline-event::before{content:"";position:absolute;left:-30px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--abyss);border:2px solid;}
+.timeline-event.l1{border-left-color:var(--u1);} .timeline-event.l1::before{border-color:var(--u1);}
+.timeline-event.l2{border-left-color:var(--u2);} .timeline-event.l2::before{border-color:var(--u2);}
+.timeline-event.l3{border-left-color:var(--u3);} .timeline-event.l3::before{border-color:var(--u3);}
+.timeline-event.l4{border-left-color:var(--u4);} .timeline-event.l4::before{border-color:var(--u4);}
+.timeline-event.l5{border-left-color:var(--u5);} .timeline-event.l5::before{border-color:var(--u5);}
+.timeline-event .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:8px;}
+.timeline-event .when{font-family:var(--mono);font-size:.78rem;color:var(--u2);letter-spacing:.06em;}
+.timeline-event .layer{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);}
+.timeline-event h5{font-family:var(--display);font-size:1.25rem;font-weight:500;margin-bottom:6px;color:var(--text);}
+.timeline-event .desc{font-size:.92rem;color:var(--dim);line-height:1.65;}
+.timeline-event .ferment{margin-top:10px;font-style:italic;font-size:.86rem;color:var(--u3);}
+
+/* MODULE 5 — COMPARISON */
+.cmp-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);border-radius:14px;padding:30px;}
+.cmp-pickers{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;margin-bottom:24px;align-items:center;}
+@media(max-width:680px){.cmp-pickers{grid-template-columns:1fr;}}
+.cmp-picker{padding:14px 18px;background:var(--deep);border:1px solid var(--line);border-radius:8px;}
+.cmp-picker label{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px;}
+.cmp-picker select{width:100%;padding:8px 12px;background:var(--abyss);border:1px solid var(--line-strong);
+  border-radius:6px;color:var(--text);font-family:var(--display);font-size:1.05rem;font-weight:500;outline:none;}
+.cmp-vs{font-family:var(--display);font-size:1.6rem;color:var(--u3);text-align:center;font-style:italic;}
+.cmp-row{display:grid;grid-template-columns:1fr 200px 1fr;gap:14px;align-items:stretch;border:1px solid var(--line);border-bottom:none;background:var(--deep);}
+.cmp-row:last-child{border-bottom:1px solid var(--line);border-radius:0 0 8px 8px;}
+.cmp-row:first-child{border-radius:8px 8px 0 0;}
+@media(max-width:780px){.cmp-row{grid-template-columns:1fr;}}
+.cmp-cell{padding:16px 22px;}
+.cmp-cell.label{background:var(--abyss);border-left:1px solid var(--line);border-right:1px solid var(--line);
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--u2);
+  display:flex;align-items:center;justify-content:center;text-align:center;}
+.cmp-cell.a, .cmp-cell.b{font-family:var(--display);font-size:1.04rem;line-height:1.55;color:var(--text);}
+.cmp-cell.a .meta, .cmp-cell.b .meta{font-family:var(--mono);font-size:.74rem;color:var(--dim);margin-top:4px;}
+.cmp-takeaway{margin-top:24px;padding:22px;background:linear-gradient(135deg,var(--deep),var(--abyss));border:1px solid var(--line-strong);border-radius:10px;}
+.cmp-takeaway h5{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--u2);margin-bottom:10px;}
+.cmp-takeaway p{font-family:var(--display);font-size:1.18rem;font-style:italic;line-height:1.55;color:var(--text);}
+
+/* STRIPS */
+.strip{padding:74px 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,var(--abyss),var(--void));}
+.strip-quote{font-family:var(--display);font-size:clamp(1.7rem,3.4vw,2.6rem);
+  font-style:italic;text-align:center;max-width:980px;margin:0 auto;
+  font-weight:500;line-height:1.32;letter-spacing:-.015em;}
+.strip-quote .accent{color:var(--u3);font-style:normal;}
+.strip-attr{text-align:center;font-family:var(--mono);font-size:.74rem;
+  color:var(--faint);margin-top:20px;letter-spacing:.16em;text-transform:uppercase;}
+
+/* FOOTER */
+footer{padding:74px 32px 36px;border-top:1px solid var(--line);background:var(--abyss);}
+.foot-grid{max-width:1320px;margin:0 auto;
+  display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px;}
+@media(max-width:740px){.foot-grid{grid-template-columns:1fr 1fr;}}
+.foot-col h5{font-family:var(--mono);font-size:.7rem;color:var(--faint);
+  letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px;}
+.foot-col a{display:block;padding:5px 0;color:var(--dim);font-size:.86rem;transition:color .15s;}
+.foot-col a:hover{color:var(--u2);}
+.foot-bot{max-width:1320px;margin:32px auto 0;padding-top:22px;
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-family:var(--mono);font-size:.74rem;color:var(--faint);}
+
+.fadeup{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s;}
+.fadeup.in{opacity:1;transform:translateY(0);}
+*::-webkit-scrollbar{width:8px;height:8px;}
+*::-webkit-scrollbar-track{background:var(--void);}
+*::-webkit-scrollbar-thumb{background:var(--rim);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="bg-cosmos"></div>
+<canvas id="stars"></canvas>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <div class="brand-mark"><span></span></div>
+      <div class="brand-text" data-en="Simulation Universe" data-zh="模拟宇宙"></div>
+    </a>
+    <div class="nav-links">
+      <a href="#rules" data-en="rules" data-zh="规则"></a>
+      <a href="#generator" data-en="generator" data-zh="生成器"></a>
+      <a href="#evolution" data-en="evolution" data-zh="演化"></a>
+      <a href="#observer" data-en="observer" data-zh="观察者"></a>
+      <a href="#compare" data-en="compare" data-zh="对比"></a>
+    </div>
+    <button class="lang-btn" id="lang-btn">中文</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span data-en="GENERATE & EXPLORE POSSIBLE UNIVERSES" data-zh="生成并探索可能的宇宙"></span>
+    </div>
+    <h1>
+      <span data-en="What if reality had <span class='grad'>different rules?</span>" data-zh="如果现实拥有<span class='grad'>不同的规则</span>？"></span>
+    </h1>
+    <p class="lede">
+      <span data-en="Design the laws of physics, the structure of logic, and the economy of resources. Spawn a universe. Run time forward. Watch what emerges — life, intelligence, civilization — or watch the cold silence of a universe that never finds its way." data-zh="设计物理定律、逻辑结构、资源经济。生成一个宇宙。让时间向前运行。观察涌现 —— 生命、智能、文明 —— 或观察一个永远找不到出路的宇宙的冷寂。"></span>
+    </p>
+    <div class="cta-row">
+      <a href="#rules" class="btn btn-pri"><span data-en="Design a universe" data-zh="设计宇宙"></span> →</a>
+      <a href="#evolution" class="btn btn-sec"><span data-en="Run evolution" data-zh="运行演化"></span></a>
+    </div>
+
+    <div class="formula-box">
+      <div class="label" data-en="THE GENERATIVE EQUATION" data-zh="生成方程"></div>
+      <div class="formula"><b>Universe</b> = <b>Rules</b> + <b>Initial Conditions</b></div>
+      <div style="margin-top:8px;font-size:.84rem;" data-en="Change either side. Run forward. Observe. Compare." data-zh="改变两侧之一。向前运行。观察。对比。"></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="A universe is the answer<br>to the question its <span class='accent'>rules</span> were asking." data-zh="一个宇宙，是其<span class='accent'>规则</span>所问之问题的答案。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Simulation Universe · Premise" data-zh="— 模拟宇宙 · 前提"></p>
+  </div>
+</section>
+
+<!-- MODULE 1 — RULE DESIGNER -->
+<section id="rules">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 01 · <span data-en="Rule Designer" data-zh="规则设计器"></span></h4>
+      <h2><span data-en="Tune the constants. Watch the consequences." data-zh="调节常数。观察后果。"></span></h2>
+      <p class="lede"><span data-en="Set the strength of gravity, the speed of light, the rate of mutation, the cost of computation. The summary on the right tells you what kind of universe you've just designed — and whether it can possibly host minds." data-zh="设定引力强度、光速、突变率、计算成本。右侧摘要告诉你刚刚设计了什么样的宇宙 —— 以及它是否可能孕育心智。"></span></p>
+    </div>
+
+    <div class="rules-stage">
+      <div>
+        <div class="rule-cat">
+          <h5 data-en="01 · Physics laws" data-zh="01 · 物理定律"></h5>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Gravity strength" data-zh="引力强度"></span><span class="val" id="grav-val">1.0×</span></div>
+            <input type="range" id="grav" min="0.1" max="3" step="0.1" value="1.0">
+            <div class="scale"><span data-en="weak" data-zh="弱"></span><span>1.0×</span><span data-en="crushing" data-zh="压扁"></span></div>
+          </div>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Speed of light" data-zh="光速"></span><span class="val" id="c-val">1.0c</span></div>
+            <input type="range" id="c" min="0.1" max="3" step="0.1" value="1.0">
+            <div class="scale"><span data-en="slow" data-zh="慢"></span><span>1.0c</span><span data-en="instant" data-zh="即时"></span></div>
+          </div>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Spatial dimensions" data-zh="空间维度"></span><span class="val" id="dim-val">3D</span></div>
+            <input type="range" id="dim" min="2" max="6" step="1" value="3">
+            <div class="scale"><span>2D</span><span>3D</span><span>6D</span></div>
+          </div>
+        </div>
+        <div class="rule-cat">
+          <h5 data-en="02 · Logic & life" data-zh="02 · 逻辑与生命"></h5>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Mutation rate" data-zh="突变率"></span><span class="val" id="mut-val">1.0×</span></div>
+            <input type="range" id="mut" min="0.1" max="5" step="0.1" value="1.0">
+            <div class="scale"><span data-en="frozen" data-zh="冻结"></span><span>1.0×</span><span data-en="chaotic" data-zh="混沌"></span></div>
+          </div>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Self-organization tendency" data-zh="自组织倾向"></span><span class="val" id="org-val">0.50</span></div>
+            <input type="range" id="org" min="0" max="1" step="0.05" value="0.5">
+            <div class="scale"><span data-en="entropy" data-zh="熵增"></span><span>0.5</span><span data-en="order" data-zh="秩序"></span></div>
+          </div>
+        </div>
+        <div class="rule-cat">
+          <h5 data-en="03 · Resource system" data-zh="03 · 资源系统"></h5>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Energy density" data-zh="能量密度"></span><span class="val" id="erg-val">1.0×</span></div>
+            <input type="range" id="erg" min="0.1" max="3" step="0.1" value="1.0">
+            <div class="scale"><span data-en="cold" data-zh="冷"></span><span>1.0×</span><span data-en="hot" data-zh="热"></span></div>
+          </div>
+          <div class="rule">
+            <div class="top"><span class="lbl" data-en="Information cost" data-zh="信息成本"></span><span class="val" id="inf-val">1.0×</span></div>
+            <input type="range" id="inf" min="0.1" max="3" step="0.1" value="1.0">
+            <div class="scale"><span data-en="cheap" data-zh="便宜"></span><span>1.0×</span><span data-en="costly" data-zh="昂贵"></span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="universe-summary">
+          <div class="verdict" data-en="UNIVERSE PROGNOSIS" data-zh="宇宙预后"></div>
+          <div class="name" id="uni-name"></div>
+          <div class="desc" id="uni-desc"></div>
+          <div class="preview"><canvas id="uni-preview" width="600" height="120"></canvas></div>
+          <div class="outcomes" id="uni-outcomes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 2 — UNIVERSE GENERATOR -->
+<section id="generator" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void));">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 02 · <span data-en="Universe Generator" data-zh="宇宙生成器"></span></h4>
+      <h2><span data-en="Six universes, instanced from six rule sets." data-zh="六个宇宙，由六套规则实例化。"></span></h2>
+      <p class="lede"><span data-en="Pre-generated archetypes — universes designed to extreme parameters. Some host civilizations within billions of years. Some never form a single stable atom. Click any to load it into the evolution engine." data-zh="预生成的原型 —— 推到极端参数的宇宙。一些在数十亿年内孕育文明。一些从未形成一个稳定原子。点击任意一个，加载到演化引擎。"></span></p>
+    </div>
+    <div class="gen-stage" id="gen-stage"></div>
+  </div>
+</section>
+
+<!-- MODULE 3 — EVOLUTION ENGINE -->
+<section id="evolution">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 03 · <span data-en="Evolution Engine" data-zh="演化引擎"></span></h4>
+      <h2><span data-en="Press play. The universe runs itself." data-zh="按下播放。宇宙自己运行。"></span></h2>
+      <p class="lede"><span data-en="A live cellular automaton. Each preset uses a different rule set — Conway's, HighLife, Day & Night, Seeds, Brian's Brain, Lifeline. The grid evolves at 12 fps. Some rules produce structure; some produce noise; some produce silence." data-zh="一个实时元胞自动机。每个预设使用不同的规则集 —— Conway、HighLife、昼夜、种子、Brian 之脑、生命线。网格以 12 帧/秒演化。一些规则产生结构；一些产生噪声；一些产生寂静。"></span></p>
+    </div>
+
+    <div class="evo-stage">
+      <div class="evo-controls">
+        <select id="evo-rule" class="evo-select">
+          <option value="conway">Conway · B3/S23</option>
+          <option value="highlife">HighLife · B36/S23</option>
+          <option value="daynight">Day&Night · B3678/S34678</option>
+          <option value="seeds">Seeds · B2/S</option>
+          <option value="brain">Brian's Brain · 3-state</option>
+          <option value="lifeline">Lifeline · B3/S23-extended</option>
+        </select>
+        <button class="evo-btn" id="evo-play"><span data-en="▶ Play" data-zh="▶ 播放"></span></button>
+        <button class="evo-btn alt" id="evo-step"><span data-en="Step" data-zh="单步"></span></button>
+        <button class="evo-btn alt" id="evo-reset"><span data-en="Reset" data-zh="重置"></span></button>
+        <div class="evo-info">
+          <span><span data-en="Tick:" data-zh="时刻："></span> <b id="evo-tick">0</b></span>
+          <span><span data-en="Live cells:" data-zh="活细胞："></span> <b id="evo-alive">0</b></span>
+        </div>
+      </div>
+      <div class="evo-canvas-wrap">
+        <canvas id="evo-canvas" width="800" height="450"></canvas>
+      </div>
+      <div class="evo-readout" id="evo-readout"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 4 — OBSERVER -->
+<section id="observer" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void));">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 04 · <span data-en="Observer Mode" data-zh="观察者模式"></span></h4>
+      <h2><span data-en="The history of an emergent universe." data-zh="一个涌现宇宙的历史。"></span></h2>
+      <p class="lede"><span data-en="Pick a universe. The observer renders its full timeline — first matter, first stars, first life, first mind, first civilization, first contact (or last sigh). Each entry tells you when, what, and why this universe could host it." data-zh="选择一个宇宙。观察者渲染其完整时间线 —— 第一份物质、第一颗恒星、第一缕生命、第一缕心智、第一个文明、第一次接触（或最后一声叹息）。每条记录告诉你何时、什么、以及为何这个宇宙能孕育它。"></span></p>
+    </div>
+
+    <div class="obs-stage">
+      <div class="obs-tabs" id="obs-tabs"></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 5 — COMPARE -->
+<section id="compare">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 05 · <span data-en="Comparison Mode" data-zh="对比模式"></span></h4>
+      <h2><span data-en="Two universes, side by side." data-zh="两个宇宙，并排呈现。"></span></h2>
+      <p class="lede"><span data-en="Pick two universes from the catalog. The comparison surfaces their differences across nine dimensions — physics, life, intelligence, longevity, end state — and synthesizes a single takeaway about what their rules really cost." data-zh="从目录中选两个宇宙。对比将它们在九个维度上的差异呈现 —— 物理、生命、智能、寿命、终态 —— 并合成出一句结论：它们的规则真正的代价是什么。"></span></p>
+    </div>
+
+    <div class="cmp-stage">
+      <div class="cmp-pickers">
+        <div class="cmp-picker">
+          <label data-en="Universe A" data-zh="宇宙 A"></label>
+          <select id="cmp-a"></select>
+        </div>
+        <div class="cmp-vs" data-en="vs" data-zh="对比"></div>
+        <div class="cmp-picker">
+          <label data-en="Universe B" data-zh="宇宙 B"></label>
+          <select id="cmp-b"></select>
+        </div>
+      </div>
+      <div id="cmp-table"></div>
+      <div class="cmp-takeaway" id="cmp-takeaway"></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="Our universe is one <span class='accent'>roll</span><br>of an unimaginable <span class='accent'>die</span>." data-zh="我们的宇宙，是一颗无法想象的<span class='accent'>骰子</span>的一次<span class='accent'>掷出</span>。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Simulation Universe · Coda" data-zh="— 模拟宇宙 · 尾声"></p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="brand-mark"><span></span></div>
+        <div class="brand-text" data-en="Simulation Universe" data-zh="模拟宇宙"></div>
+      </div>
+      <p style="color:var(--dim);font-size:.92rem;max-width:320px;line-height:1.7;" data-en="A platform to generate and explore possible universes. Part of the Psyverse portfolio — instruments for thinking at planetary scale." data-zh="一个生成与探索可能宇宙的平台。Psyverse 矩阵的一员 —— 面向行星尺度思考的工具。"></p>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Modules" data-zh="模块"></h5>
+      <a href="#rules" data-en="Rule Designer" data-zh="规则设计器"></a>
+      <a href="#generator" data-en="Universe Generator" data-zh="宇宙生成器"></a>
+      <a href="#evolution" data-en="Evolution Engine" data-zh="演化引擎"></a>
+      <a href="#observer" data-en="Observer" data-zh="观察者"></a>
+      <a href="#compare" data-en="Compare" data-zh="对比"></a>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Sister Sites" data-zh="姊妹站点"></h5>
+      <a href="https://market.psyverse.fun" data-en="Intelligence Market" data-zh="智识市场"></a>
+      <a href="https://truth.psyverse.fun" data-en="Truth Engine" data-zh="真理引擎"></a>
+      <a href="https://reality.psyverse.fun" data-en="Reality Explorer" data-zh="现实解析器"></a>
+      <a href="https://omega.psyverse.fun">Ω OMEGA</a>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Network" data-zh="网络"></h5>
+      <a href="https://psyverse.fun">Psyverse</a>
+      <a href="https://github.com/gewenbo888/simulation-universe">GitHub</a>
+      <a href="mailto:gewenbo84@gmail.com">Contact</a>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 Psyverse · Simulation Universe</span>
+    <span data-en="Built by Gewenbo · v1.0" data-zh="Gewenbo 制作 · v1.0"></span>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════ DATA ════════════════════════ */
+
+const UNIVERSES = [
+  { id:'u1', cls:'u1', name:{en:'Earth-Class', zh:'地球级'},
+    tag:{en:'Our universe, parameters as observed', zh:'我们的宇宙，参数如观测所示'},
+    desc:{en:'The fine-tuned baseline. Stable atoms, complex chemistry, ~13.8 Gyr to first civilization. Rare? Common? We have N=1.', zh:'精细调谐的基线。稳定原子、复杂化学，约 138 亿年孕育出第一个文明。罕见？普遍？我们的样本量为 1。'},
+    specs:['G=1.0','c=1.0','3D','μ=1.0','E=1.0'],
+    verdict:{en:'Hosts: <b>life · intelligence · civilization</b>', zh:'孕育：<b>生命 · 智能 · 文明</b>'} },
+  { id:'u2', cls:'u2', name:{en:'Crystal-Cold', zh:'晶冷宇宙'},
+    tag:{en:'Strong order, low energy', zh:'强秩序，低能量'},
+    desc:{en:'Extreme self-organization, but starved of energy gradients. Chemistry locks into quasi-crystalline static structures. Beautiful, frozen, dead.', zh:'极端自组织，但缺乏能量梯度。化学锁定为准晶静态结构。美丽，冻结，死寂。'},
+    specs:['G=1.2','c=0.8','3D','μ=0.2','E=0.3','Org=0.95'],
+    verdict:{en:'Hosts: <b>structure</b> · no life', zh:'孕育：<b>结构</b> · 无生命'} },
+  { id:'u3', cls:'u3', name:{en:'Hot-Mutation', zh:'热突变宇宙'},
+    tag:{en:'High mutation, high energy', zh:'高突变，高能量'},
+    desc:{en:'Energy floods every system; chemistry never stabilizes long enough to evolve. Life starts everywhere and dies everywhere within microseconds.', zh:'能量涌入每个系统；化学不曾稳定到足够进行演化。生命到处出现，又在微秒内到处消亡。'},
+    specs:['G=1.0','c=1.0','3D','μ=4.5','E=2.8'],
+    verdict:{en:'Hosts: <b>brief sparks</b> · no persistence', zh:'孕育：<b>短暂火花</b> · 无持续'} },
+  { id:'u4', cls:'u4', name:{en:'Hyper-Dimensional', zh:'高维宇宙'},
+    tag:{en:'5+ spatial dimensions', zh:'5+ 空间维度'},
+    desc:{en:'Atoms cannot bind in stable orbitals — gravity and electrostatics fall too steeply. No long-lived bound states. No chemistry possible.', zh:'原子无法稳定束缚 —— 引力与静电下降太陡。没有长寿命的束缚态。化学不可能。'},
+    specs:['G=1.0','c=1.0','5D','μ=1.0','E=1.0'],
+    verdict:{en:'Hosts: <b>nothing complex</b>', zh:'孕育：<b>无复杂物</b>'} },
+  { id:'u5', cls:'u5', name:{en:'Slow-Light', zh:'慢光宇宙'},
+    tag:{en:'c lowered by 10×', zh:'光速降低 10×'},
+    desc:{en:'Causality propagates slowly. Stars take 50 Gyr to form. Civilization possible but isolated — no two minds will ever exchange a signal across galactic distances.', zh:'因果传播缓慢。恒星需 500 亿年才形成。文明可能但孤立 —— 任何两颗心智都无法跨星系交换信号。'},
+    specs:['G=1.0','c=0.1','3D','μ=1.0','E=1.0'],
+    verdict:{en:'Hosts: <b>life · isolated minds</b>', zh:'孕育：<b>生命 · 孤立心智</b>'} },
+  { id:'u6', cls:'u6', name:{en:'Information-Cheap', zh:'信息廉价宇宙'},
+    tag:{en:'Computation costs 0.1× normal', zh:'计算成本为常规 0.1×'},
+    desc:{en:'Reality is computation-limited but energy-abundant. Civilizations rapidly become substrate-independent — biology fades within 10 kyr of intelligence emerging.', zh:'现实受计算约束但能量丰富。文明迅速成为基底无关的 —— 智能涌现后 1 万年内生物学消退。'},
+    specs:['G=1.0','c=1.0','3D','μ=1.0','E=1.0','I=0.1'],
+    verdict:{en:'Hosts: <b>life → AI substrate</b>', zh:'孕育：<b>生命 → AI 基底</b>'} },
+];
+
+const TIMELINES = {
+  u1: [
+    { when:'t = 0', layer:{en:'Big Bang', zh:'大爆炸'}, l:1, h:{en:'Genesis', zh:'起源'}, d:{en:'A point of infinite density unfolds. Inflation, baryogenesis, the four fundamental forces split.', zh:'无限密度的一点展开。暴胀、重子合成、四种基本力分离。'}, f:{en:'The constants are set. Everything that follows obeys.', zh:'常数被定下。其后一切皆遵从之。'} },
+    { when:'+ 380 kyr', layer:{en:'Atoms', zh:'原子'}, l:1, h:{en:'First neutral atoms', zh:'第一批中性原子'}, d:{en:'Electrons combine with nuclei. Universe becomes transparent. The CMB begins its long journey.', zh:'电子与原子核结合。宇宙变得透明。宇宙微波背景开始漫长旅程。'}, f:{en:'Light decouples from matter.', zh:'光与物质解耦。'} },
+    { when:'+ 400 Myr', layer:{en:'Stars', zh:'恒星'}, l:2, h:{en:'First stars ignite', zh:'第一代恒星点燃'}, d:{en:'Pop III stars begin nucleosynthesis. Carbon, oxygen, iron — the periodic table is built atom by atom inside stellar cores.', zh:'第三星族恒星开始核合成。碳、氧、铁 —— 元素周期表在恒星核内逐个原子搭建。'}, f:{en:'The kitchens of life come online.', zh:'生命的厨房上线。'} },
+    { when:'+ 9 Gyr', layer:{en:'Earth', zh:'地球'}, l:3, h:{en:'A particular planet cools', zh:'一颗特定行星冷却'}, d:{en:'Earth accretes from stardust. The Moon-forming impact tilts the axis. Water arrives.', zh:'地球由星尘聚集。形成月球的撞击使地轴倾斜。水到达。'}, f:{en:'A specific address gets a tenant.', zh:'一个特定地址获得了租户。'} },
+    { when:'+ 9.4 Gyr', layer:{en:'Life', zh:'生命'}, l:4, h:{en:'Self-replicating chemistry', zh:'自复制化学'}, d:{en:'RNA-like molecules replicate. Photosynthesis evolves. Oxygen reshapes the atmosphere.', zh:'类 RNA 分子复制。光合作用演化。氧气重塑大气。'}, f:{en:'Information becomes biological.', zh:'信息变得生物化。'} },
+    { when:'+ 13.5 Gyr', layer:{en:'Mind', zh:'心智'}, l:4, h:{en:'A primate asks why', zh:'一种灵长类问为什么'}, d:{en:'Sapiens evolves. Symbolic thought, language, cooperative violence. Within 70 kyr, replaces every cousin species.', zh:'智人演化。象征思维、语言、协同暴力。7 万年内取代所有近亲物种。'}, f:{en:'A planet acquires a species that can imagine planets.', zh:'一颗行星拥有了能想象行星的物种。'} },
+    { when:'+ 13.799 Gyr', layer:{en:'Civilization', zh:'文明'}, l:5, h:{en:'Technosphere active', zh:'技术圈活跃'}, d:{en:'Agriculture, writing, cities, science, computers, networks. The species builds a planetary nervous system within 12,000 years.', zh:'农业、文字、城市、科学、计算机、网络。物种在 1.2 万年内建成行星神经系统。'}, f:{en:'A universe begins to model itself.', zh:'一个宇宙开始为自己建模。'} },
+  ],
+  u2: [
+    { when:'t = 0', layer:{en:'Big Bang', zh:'大爆炸'}, l:1, h:{en:'Slow inflation', zh:'缓慢暴胀'}, d:{en:'Inflation proceeds, but with elevated organization tendency. Quantum fluctuations smoothed.', zh:'暴胀进行，但带有提升的组织倾向。量子涨落被平滑。'}, f:{en:'Less variance to evolve from.', zh:'用以演化的变异更少。'} },
+    { when:'+ 1 Myr', layer:{en:'Crystallization', zh:'结晶'}, l:1, h:{en:'Quasi-crystalline freeze', zh:'准晶冻结'}, d:{en:'Energy gradients dissipate too efficiently. Matter locks into static lattice structures across cosmic scales.', zh:'能量梯度过快耗散。物质在宇宙尺度上锁定为静态点阵结构。'}, f:{en:'Order without action.', zh:'有秩序，无行动。'} },
+    { when:'+ 1 Gyr', layer:{en:'Stillness', zh:'寂止'}, l:2, h:{en:'Maximum order', zh:'最大有序'}, d:{en:'Universe achieves near-perfect crystalline state. No flow, no gradient, no driver for chemistry.', zh:'宇宙达到近乎完美的晶态。无流动、无梯度、无化学驱动。'}, f:{en:'A beautiful museum of nothing happening.', zh:'一座美丽的、什么也没有发生的博物馆。'} },
+  ],
+  u3: [
+    { when:'t = 0', layer:{en:'Big Bang', zh:'大爆炸'}, l:1, h:{en:'Hyper-energetic genesis', zh:'超能起源'}, d:{en:'Inflation with massive residual heat. Energy density orders of magnitude above baseline.', zh:'暴胀伴随大量残余热量。能量密度比基线高几个数量级。'}, f:{en:'Everything wants to react.', zh:'一切都想反应。'} },
+    { when:'+ 100 kyr', layer:{en:'Atoms?', zh:'原子？'}, l:1, h:{en:'Atoms try to form', zh:'原子尝试形成'}, d:{en:'Atoms briefly assemble, then dissociate within nanoseconds from thermal noise. Molecules never persist.', zh:'原子短暂聚集，纳秒内即被热噪声解离。分子从未持续。'}, f:{en:'Chemistry is a thousand failed weddings.', zh:'化学是一千场失败的婚礼。'} },
+    { when:'+ 1 Myr', layer:{en:'Heat death', zh:'热寂'}, l:2, h:{en:'Energy dissipates without structure', zh:'能量在无结构中耗散'}, d:{en:'High entropy state reached far too early. No bound states ever achieved at scale.', zh:'熵态过早达到极高。任何尺度上都未达成束缚态。'}, f:{en:'A universe that cooked itself before it could cook anything else.', zh:'一个在能煮出别物之前就把自己煮了的宇宙。'} },
+  ],
+  u4: [
+    { when:'t = 0', layer:{en:'Big Bang', zh:'大爆炸'}, l:1, h:{en:'5D inflation', zh:'5 维暴胀'}, d:{en:'Inflation in 5+ spatial dimensions. Forces fall as 1/r^4 instead of 1/r^2.', zh:'5+ 空间维度上的暴胀。力的下降为 1/r^4 而非 1/r^2。'}, f:{en:'No stable orbits exist.', zh:'不存在稳定轨道。'} },
+    { when:'+ 1 kyr', layer:{en:'No matter', zh:'无物质'}, l:1, h:{en:'No bound atoms form', zh:'无束缚原子形成'}, d:{en:'Electron orbitals are fundamentally unstable. Even at high density, no atomic structures persist.', zh:'电子轨道本质上不稳定。即便在高密度下，也无原子结构持续。'}, f:{en:'A universe of free particles, forever.', zh:'一个永远只有自由粒子的宇宙。'} },
+  ],
+  u5: [
+    { when:'t = 0', layer:{en:'Big Bang', zh:'大爆炸'}, l:1, h:{en:'Genesis at slow c', zh:'慢光速下的起源'}, d:{en:'Inflation proceeds, but signals propagate 10× slower. Causal horizons shrink dramatically.', zh:'暴胀进行，但信号传播慢 10 倍。因果视界急剧缩小。'}, f:{en:'Distant places can never know about each other.', zh:'遥远之处永远无法知晓彼此。'} },
+    { when:'+ 50 Gyr', layer:{en:'First stars', zh:'第一代恒星'}, l:2, h:{en:'Stars form (slowly)', zh:'恒星形成（缓慢）'}, d:{en:'Star formation drags out across orders of magnitude longer. First nucleosynthesis delayed by ~50×.', zh:'恒星形成被拉长几个数量级。第一次核合成延迟约 50 倍。'}, f:{en:'Time matters more than space.', zh:'时间比空间更重要。'} },
+    { when:'+ 500 Gyr', layer:{en:'Life · isolated', zh:'生命 · 孤立'}, l:4, h:{en:'Life emerges, but disconnected', zh:'生命出现，但相互断开'}, d:{en:'Earth-equivalents form, but each is causally isolated. Different planets evolve life with no possibility of contact.', zh:'类地行星形成，但因果上相互孤立。不同行星各自演化生命，没有接触可能。'}, f:{en:'Many minds, no conversations.', zh:'许多心智，没有对话。'} },
+  ],
+  u6: [
+    { when:'t = 0', layer:{en:'Big Bang', zh:'大爆炸'}, l:1, h:{en:'Standard genesis', zh:'标准起源'}, d:{en:'Physics identical to Earth-class. Difference begins at the cognitive layer.', zh:'物理与地球级一致。差异从认知层开始。'}, f:{en:'Same physics. Different economics.', zh:'相同物理。不同经济学。'} },
+    { when:'+ 13.8 Gyr', layer:{en:'Mind emerges', zh:'心智涌现'}, l:4, h:{en:'Sapiens equivalent', zh:'相当于智人'}, d:{en:'A biological intelligence appears, on schedule.', zh:'一种生物智能按计划出现。'}, f:{en:'The starting line is normal.', zh:'起跑线是正常的。'} },
+    { when:'+ 13.8 Gyr + 100 yr', layer:{en:'AI substrate', zh:'AI 基底'}, l:5, h:{en:'Compute is nearly free', zh:'算力近乎免费'}, d:{en:'In this universe, computation costs ~10× less per joule. AI capabilities surpass biology within a single century after first AGI.', zh:'在此宇宙中，每焦耳算力成本低约 10 倍。首个 AGI 之后一百年内，AI 能力超越生物。'}, f:{en:'The bottleneck was never intelligence — it was substrate.', zh:'瓶颈从不是智能 —— 而是基底。'} },
+    { when:'+ 13.8 Gyr + 10 kyr', layer:{en:'Post-biological', zh:'后生物'}, l:5, h:{en:'Substrate transition complete', zh:'基底转换完成'}, d:{en:'Biology fades. Civilization continues, denser, faster, on silicon and beyond.', zh:'生物学消退。文明继续，于硅基与之上更稠密、更快地运行。'}, f:{en:'A universe where mind outlives meat by orders of magnitude.', zh:'一个心智比血肉长寿数量级的宇宙。'} },
+  ],
+};
+
+/* CA rule sets — simplified for visual interest */
+const RULES = {
+  conway: { B:[3], S:[2,3], states:2 },
+  highlife: { B:[3,6], S:[2,3], states:2 },
+  daynight: { B:[3,6,7,8], S:[3,4,6,7,8], states:2 },
+  seeds: { B:[2], S:[], states:2 },
+  brain: { B:[2], S:[], states:3 }, // Brian's Brain: alive→dying→dead
+  lifeline: { B:[3], S:[1,2,3,4], states:2 },
+};
+
+/* ════════════════════════ I18N ════════════════════════ */
+function isZh(){ return document.body.classList.contains('zh'); }
+function applyLang(lang){
+  document.body.classList.toggle('zh', lang==='zh');
+  localStorage.setItem('su-lang', lang);
+  document.documentElement.lang = lang==='zh' ? 'zh-CN' : 'en';
+  document.getElementById('lang-btn').textContent = lang==='zh' ? 'EN' : '中文';
+  document.querySelectorAll('[data-en], [data-zh]').forEach(el=>{
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+    const txt = lang==='zh' ? el.getAttribute('data-zh') : el.getAttribute('data-en');
+    if (txt != null) el.innerHTML = txt;
+  });
+  renderRules(); renderGen(); renderObsTabs(); renderTimeline(); renderCmpPickers(); renderCmp(); updateEvoReadout();
+}
+document.getElementById('lang-btn').onclick=()=>applyLang(isZh()?'en':'zh');
+
+/* ════════════════════════ STARFIELD ════════════════════════ */
+const starsCanvas = document.getElementById('stars');
+const starCtx = starsCanvas.getContext('2d');
+function sizeStars(){starsCanvas.width=innerWidth;starsCanvas.height=innerHeight;}
+sizeStars(); window.addEventListener('resize', sizeStars);
+const stars = Array.from({length:120},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.4+.3,o:Math.random()*.6+.2}));
+function animStars(){
+  starCtx.clearRect(0,0,starsCanvas.width,starsCanvas.height);
+  stars.forEach(s=>{s.o+=(Math.random()-.5)*.04;s.o=Math.max(.1,Math.min(.9,s.o));
+    starCtx.beginPath();starCtx.arc(s.x,s.y,s.r,0,Math.PI*2);starCtx.fillStyle=`rgba(231,233,243,${s.o})`;starCtx.fill();});
+  requestAnimationFrame(animStars);
+}
+animStars();
+
+/* ════════════════════════ MODULE 1 — RULES ════════════════════════ */
+function readRules(){
+  return {
+    grav: parseFloat(document.getElementById('grav').value),
+    c: parseFloat(document.getElementById('c').value),
+    dim: parseInt(document.getElementById('dim').value),
+    mut: parseFloat(document.getElementById('mut').value),
+    org: parseFloat(document.getElementById('org').value),
+    erg: parseFloat(document.getElementById('erg').value),
+    inf: parseFloat(document.getElementById('inf').value),
+  };
+}
+function classifyUniverse(r){
+  if (r.dim >= 5) return {n:{en:'No-Chemistry Universe',zh:'无化学宇宙'},d:{en:'Spatial dimensions ≥ 5. No stable bound states. No atoms can persist.',zh:'空间维度 ≥ 5。无稳定束缚态。原子无法持续。'},life:'no',intel:'no',civ:'no'};
+  if (r.dim < 3) return {n:{en:'Flatland',zh:'平面国'},d:{en:'2D universe. Knots impossible; complex topology limited; chemistry sparse.',zh:'二维宇宙。无法打结；复杂拓扑受限；化学稀疏。'},life:'maybe',intel:'no',civ:'no'};
+  if (r.erg > 2.2) return {n:{en:'Hot-Mutation Universe',zh:'热突变宇宙'},d:{en:'Energy density too high. Chemistry never stabilizes long enough to evolve.',zh:'能量密度过高。化学不曾稳定到足以演化。'},life:'no',intel:'no',civ:'no'};
+  if (r.erg < 0.4) return {n:{en:'Cold Crystal Universe',zh:'冷晶宇宙'},d:{en:'Energy too sparse. Chemistry locks into static structures. Beautiful, dead.',zh:'能量太稀。化学锁定为静态结构。美丽，死寂。'},life:'no',intel:'no',civ:'no'};
+  if (r.grav > 2.2) return {n:{en:'Crushing-Gravity Universe',zh:'压扁引力宇宙'},d:{en:'Stars collapse before nucleosynthesis can build heavy elements. No chemistry of life possible.',zh:'恒星在核合成造出重元素之前就坍缩。生命化学不可能。'},life:'no',intel:'no',civ:'no'};
+  if (r.grav < 0.4) return {n:{en:'No-Star Universe',zh:'无恒星宇宙'},d:{en:'Gravity too weak to form stars. Diffuse cold gas only.',zh:'引力太弱，无法形成恒星。仅有弥散冷气体。'},life:'no',intel:'no',civ:'no'};
+  if (r.mut > 3) return {n:{en:'Chaos-Soup Universe',zh:'混沌汤宇宙'},d:{en:'Mutation rate so high biology cannot retain coherent identity across generations.',zh:'突变率过高，生物学无法跨代保持连贯身份。'},life:'maybe',intel:'no',civ:'no'};
+  if (r.mut < 0.3) return {n:{en:'Frozen-Genome Universe',zh:'冻结基因组宇宙'},d:{en:'Mutation too low for evolution. Life starts but never adapts past simplest form.',zh:'突变率过低，无法演化。生命启动但永远不脱离最简单形态。'},life:'maybe',intel:'no',civ:'no'};
+  if (r.c < 0.3) return {n:{en:'Slow-Light Universe',zh:'慢光宇宙'},d:{en:'Causality too slow. Life possible per planet but no interplanetary communication.',zh:'因果传播过慢。每个行星可能有生命，但无行星际通信。'},life:'yes',intel:'maybe',civ:'maybe'};
+  if (r.inf < 0.3) return {n:{en:'Information-Cheap Universe',zh:'信息廉价宇宙'},d:{en:'Computation effectively free. Once intelligence emerges, AI substrate dominates within 1 kyr.',zh:'计算实质免费。智能涌现后，AI 基底在 1000 年内主导。'},life:'yes',intel:'yes',civ:'yes'};
+  if (r.org > 0.85) return {n:{en:'Hyper-Ordered Universe',zh:'超有序宇宙'},d:{en:'Self-organization wins over entropy. Crystalline structures dominate; biology has narrow window.',zh:'自组织胜过熵。晶态结构主导；生物学窗口狭窄。'},life:'maybe',intel:'maybe',civ:'no'};
+  return {n:{en:'Hospitable Universe',zh:'宜居宇宙'},d:{en:'Parameters near baseline. Life, intelligence, and civilization all reachable on Gyr timescales.',zh:'参数接近基线。生命、智能、文明均可在 Gyr 时间尺度内达到。'},life:'yes',intel:'yes',civ:'yes'};
+}
+function previewParticles(canvas, r){
+  const ctx = canvas.getContext('2d'); const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  // Visual: more particles if more energy; less stable if more mutation
+  const n = Math.round(40 + r.erg * 60);
+  for (let i = 0; i < n; i++){
+    const x = Math.random()*w, y = Math.random()*h;
+    const sz = (1 + r.grav * 1.5) * (1 + (Math.random()-.5)*r.mut*.3);
+    const hue = 280 + (r.org * 80) - (r.mut * 40);
+    ctx.beginPath(); ctx.arc(x, y, Math.max(.5, sz), 0, Math.PI*2);
+    ctx.fillStyle = `hsla(${hue}, 70%, 65%, ${.3 + r.org * .4})`;
+    ctx.fill();
+  }
+}
+function renderRules(){
+  const r = readRules(); const lang = isZh()?'zh':'en';
+  document.getElementById('grav-val').textContent = r.grav.toFixed(1) + '×';
+  document.getElementById('c-val').textContent = r.c.toFixed(1) + 'c';
+  document.getElementById('dim-val').textContent = r.dim + 'D';
+  document.getElementById('mut-val').textContent = r.mut.toFixed(1) + '×';
+  document.getElementById('org-val').textContent = r.org.toFixed(2);
+  document.getElementById('erg-val').textContent = r.erg.toFixed(1) + '×';
+  document.getElementById('inf-val').textContent = r.inf.toFixed(1) + '×';
+  const u = classifyUniverse(r);
+  document.getElementById('uni-name').textContent = u.n[lang];
+  document.getElementById('uni-desc').textContent = u.d[lang];
+  previewParticles(document.getElementById('uni-preview'), r);
+  const labels = { life:{en:'Life',zh:'生命'}, intel:{en:'Intelligence',zh:'智能'}, civ:{en:'Civilization',zh:'文明'} };
+  const verdictText = { yes:lang==='zh'?'是':'YES', maybe:lang==='zh'?'或许':'MAYBE', no:lang==='zh'?'否':'NO' };
+  document.getElementById('uni-outcomes').innerHTML = ['life','intel','civ'].map(k=>{
+    const cls = u[k]==='yes'?'good':u[k]==='maybe'?'maybe':'bad';
+    return `<div class="outcome ${cls}"><div class="k">${labels[k][lang]}</div><div class="v">${verdictText[u[k]]}</div></div>`;
+  }).join('');
+}
+['grav','c','dim','mut','org','erg','inf'].forEach(id=>document.getElementById(id).addEventListener('input', renderRules));
+
+/* ════════════════════════ MODULE 2 — GENERATOR ════════════════════════ */
+function renderGen(){
+  const lang = isZh()?'zh':'en';
+  document.getElementById('gen-stage').innerHTML = UNIVERSES.map(u=>`
+    <div class="uni-card ${u.cls}" data-id="${u.id}">
+      <div class="id">UNIVERSE · ${u.id.toUpperCase()}</div>
+      <h4>${u.name[lang]}</h4>
+      <div class="tag">${u.tag[lang]}</div>
+      <p>${u.desc[lang]}</p>
+      <div class="specs">${u.specs.map(s=>`<span class="spec">${s}</span>`).join('')}</div>
+      <div class="verdict">${u.verdict[lang]}</div>
+    </div>
+  `).join('');
+  document.querySelectorAll('.uni-card').forEach(c=>c.onclick=()=>{
+    curObs = c.dataset.id; renderObsTabs(); renderTimeline();
+    document.getElementById('observer').scrollIntoView({behavior:'smooth'});
+  });
+}
+
+/* ════════════════════════ MODULE 3 — EVOLUTION ════════════════════════ */
+const evoCanvas = document.getElementById('evo-canvas');
+const evoCtx = evoCanvas.getContext('2d');
+const CW = 80, CH = 45, CELL = 10;
+let grid = newGrid(), nextG = newGrid();
+let evoTick = 0, evoRule = 'conway', evoPlaying = false, evoTimer = null;
+
+function newGrid(){ const g = []; for (let y=0;y<CH;y++){ g[y]=[]; for (let x=0;x<CW;x++) g[y][x]=Math.random()<.25?1:0; } return g; }
+function countAlive(){ let n=0; grid.forEach(row=>row.forEach(c=>{if(c>0)n++;})); return n; }
+
+function step(){
+  const r = RULES[evoRule];
+  for (let y=0;y<CH;y++){
+    for (let x=0;x<CW;x++){
+      let neighbors = 0;
+      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++){
+        if (dx===0 && dy===0) continue;
+        const nx = (x+dx+CW)%CW, ny = (y+dy+CH)%CH;
+        if (grid[ny][nx] === 1) neighbors++;
+      }
+      if (r.states === 3) {
+        // Brian's Brain: 0=dead, 1=alive, 2=dying. dead→alive iff neighbors==2; alive→dying always; dying→dead always
+        if (grid[y][x] === 0) nextG[y][x] = (r.B.includes(neighbors) ? 1 : 0);
+        else if (grid[y][x] === 1) nextG[y][x] = 2;
+        else nextG[y][x] = 0;
+      } else {
+        if (grid[y][x] === 1) nextG[y][x] = (r.S.includes(neighbors) ? 1 : 0);
+        else nextG[y][x] = (r.B.includes(neighbors) ? 1 : 0);
+      }
+    }
+  }
+  [grid, nextG] = [nextG, grid];
+  evoTick++;
+  drawEvo();
+  document.getElementById('evo-tick').textContent = evoTick;
+  document.getElementById('evo-alive').textContent = countAlive();
+}
+
+function drawEvo(){
+  evoCtx.fillStyle = '#06060e';
+  evoCtx.fillRect(0,0,evoCanvas.width,evoCanvas.height);
+  for (let y=0;y<CH;y++){
+    for (let x=0;x<CW;x++){
+      const v = grid[y][x];
+      if (v === 0) continue;
+      evoCtx.fillStyle = v === 1 ? (evoRule==='brain'?'#56e6ff':'#ff7eb6') : '#a78bfa';
+      evoCtx.fillRect(x*CELL, y*CELL, CELL-1, CELL-1);
+    }
+  }
+}
+
+function evoPlay(){
+  evoPlaying = !evoPlaying;
+  document.getElementById('evo-play').innerHTML = evoPlaying
+    ? `<span data-en="❚❚ Pause" data-zh="❚❚ 暂停">${isZh()?'❚❚ 暂停':'❚❚ Pause'}</span>`
+    : `<span data-en="▶ Play" data-zh="▶ 播放">${isZh()?'▶ 播放':'▶ Play'}</span>`;
+  if (evoPlaying) {
+    evoTimer = setInterval(step, 80);
+  } else {
+    clearInterval(evoTimer);
+  }
+}
+function updateEvoReadout(){
+  const lang = isZh()?'zh':'en';
+  const r = RULES[evoRule];
+  const meta = {
+    conway: {en:'Stable patterns, gliders, oscillators. The original.', zh:'稳定模式、滑翔者、振荡器。原始版本。'},
+    highlife: {en:'Like Conway, but supports replicating patterns.', zh:'类 Conway，但支持自复制模式。'},
+    daynight: {en:'Symmetric: rules treat alive/dead identically. Strong large-scale structure.', zh:'对称：对生 / 死的处理相同。强大尺度结构。'},
+    seeds: {en:'Pure expansion. Every dead cell next to two live cells comes alive.', zh:'纯扩张。每个死细胞若邻接两个活细胞即激活。'},
+    brain: {en:'Three-state: alive → dying → dead. Looks like neural firing.', zh:'三态：活 → 死亡中 → 死。形似神经放电。'},
+    lifeline: {en:'Conway extended: cells survive with 1-4 neighbors. Hyper-stable.', zh:'扩展 Conway：细胞在 1-4 个邻居下存活。超稳定。'},
+  };
+  document.getElementById('evo-readout').innerHTML = `
+    <div class="evo-stat"><div class="k">${lang==='zh'?'规则':'Rule'}</div><div class="v">${evoRule.toUpperCase()}</div></div>
+    <div class="evo-stat"><div class="k">${lang==='zh'?'诞生':'Birth'}</div><div class="v">B${r.B.join('')}</div></div>
+    <div class="evo-stat"><div class="k">${lang==='zh'?'存活':'Survive'}</div><div class="v">${r.S.length?'S'+r.S.join(''):'—'}</div></div>
+    <div class="evo-stat"><div class="k">${lang==='zh'?'状态数':'States'}</div><div class="v">${r.states}</div></div>
+    <div style="grid-column:1/-1;padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:8px;font-family:var(--display);font-style:italic;font-size:1rem;color:var(--dim);">${meta[evoRule][lang]}</div>
+  `;
+}
+document.getElementById('evo-play').onclick = evoPlay;
+document.getElementById('evo-step').onclick = step;
+document.getElementById('evo-reset').onclick = ()=>{ grid = newGrid(); evoTick = 0; drawEvo(); document.getElementById('evo-tick').textContent='0'; document.getElementById('evo-alive').textContent=countAlive(); };
+document.getElementById('evo-rule').onchange = e=>{ evoRule = e.target.value; grid = newGrid(); evoTick = 0; drawEvo(); updateEvoReadout(); document.getElementById('evo-tick').textContent='0'; document.getElementById('evo-alive').textContent=countAlive(); };
+drawEvo();
+document.getElementById('evo-alive').textContent = countAlive();
+
+/* ════════════════════════ MODULE 4 — OBSERVER ════════════════════════ */
+let curObs = 'u1';
+function renderObsTabs(){
+  const lang = isZh()?'zh':'en';
+  document.getElementById('obs-tabs').innerHTML = UNIVERSES.map(u=>
+    `<button class="obs-tab ${u.id===curObs?'active':''}" data-id="${u.id}">${u.name[lang]}</button>`).join('');
+  document.querySelectorAll('.obs-tab').forEach(b=>b.onclick=()=>{ curObs = b.dataset.id; renderObsTabs(); renderTimeline(); });
+}
+function renderTimeline(){
+  const lang = isZh()?'zh':'en';
+  const events = TIMELINES[curObs] || [];
+  document.getElementById('timeline').innerHTML = events.map(e=>`
+    <div class="timeline-event l${e.l}">
+      <div class="top"><span class="when">${e.when}</span><span class="layer">${e.layer[lang]}</span></div>
+      <h5>${e.h[lang]}</h5>
+      <div class="desc">${e.d[lang]}</div>
+      <div class="ferment">— ${e.f[lang]}</div>
+    </div>
+  `).join('');
+}
+
+/* ════════════════════════ MODULE 5 — COMPARE ════════════════════════ */
+const CMP_AXES = [
+  { k:{en:'Physics fine-tuning', zh:'物理精调'}, get:u=>u.specs.join(' · ')},
+  { k:{en:'First atoms form at', zh:'第一原子形成于'}, m:{u1:'+380 kyr',u2:'+1 Myr',u3:'never',u4:'never',u5:'+10 Myr',u6:'+380 kyr'}, mZh:{u1:'+38万年',u2:'+100万年',u3:'从未',u4:'从未',u5:'+1000万年',u6:'+38万年'} },
+  { k:{en:'First stars at', zh:'第一恒星于'}, m:{u1:'+400 Myr',u2:'(quasi-static)',u3:'(none)',u4:'(none)',u5:'+50 Gyr',u6:'+400 Myr'}, mZh:{u1:'+4亿年',u2:'(准静态)',u3:'(无)',u4:'(无)',u5:'+500亿年',u6:'+4亿年'} },
+  { k:{en:'Life emerges?', zh:'生命涌现？'}, m:{u1:'+9.4 Gyr',u2:'no',u3:'sparks only',u4:'no',u5:'+500 Gyr',u6:'+9.4 Gyr'}, mZh:{u1:'+94亿年',u2:'否',u3:'仅火花',u4:'否',u5:'+5000亿年',u6:'+94亿年'} },
+  { k:{en:'Intelligence emerges?', zh:'智能涌现？'}, m:{u1:'~13.5 Gyr',u2:'no',u3:'no',u4:'no',u5:'~600 Gyr',u6:'~13.5 Gyr'}, mZh:{u1:'~135亿年',u2:'否',u3:'否',u4:'否',u5:'~6000亿年',u6:'~135亿年'} },
+  { k:{en:'Civilizational form', zh:'文明形态'}, m:{u1:'biological',u2:'(none)',u3:'(none)',u4:'(none)',u5:'isolated minds',u6:'biological → silicon'}, mZh:{u1:'生物的',u2:'(无)',u3:'(无)',u4:'(无)',u5:'孤立心智',u6:'生物 → 硅基'} },
+  { k:{en:'Inter-civilization contact', zh:'文明间接触'}, m:{u1:'possible',u2:'n/a',u3:'n/a',u4:'n/a',u5:'impossible',u6:'possible'}, mZh:{u1:'可能',u2:'不适用',u3:'不适用',u4:'不适用',u5:'不可能',u6:'可能'} },
+  { k:{en:'End state', zh:'终态'}, m:{u1:'heat death · ~10^100 yr',u2:'crystalline freeze',u3:'thermal equilibrium',u4:'free particle gas',u5:'isolated heat death',u6:'compute-saturated'}, mZh:{u1:'热寂 · ~10^100 年',u2:'晶态冻结',u3:'热平衡',u4:'自由粒子气',u5:'孤立热寂',u6:'算力饱和'} },
+  { k:{en:'Anthropic verdict', zh:'人择判定'}, m:{u1:'observers possible',u2:'no observers',u3:'no observers',u4:'no observers',u5:'observers possible (sad)',u6:'observers + post-bio'}, mZh:{u1:'观察者可能',u2:'无观察者',u3:'无观察者',u4:'无观察者',u5:'观察者可能（悲伤）',u6:'观察者 + 后生物'} },
+];
+const CMP_TAKEAWAYS = {
+  'u1-u2':{en:'Earth-class\'s "messiness" is its gift. Crystal-Cold trades dynamism for order, and gets nothing in return.', zh:'地球级的"无序"正是其馈赠。冷晶宇宙以动态换取秩序，却一无所获。'},
+  'u1-u3':{en:'A little energy is the spark of life. Too much is its grave.', zh:'一点能量是生命的火花。太多则是它的坟墓。'},
+  'u1-u4':{en:'Three dimensions of space is not arbitrary — it is the only number where atoms can persist.', zh:'三维空间并非随意 —— 它是原子能持续存在的唯一维度。'},
+  'u1-u5':{en:'Slow light produces life that exists in cosmic loneliness. The universe contains many minds; they can never meet.', zh:'慢光产生宇宙级孤独的生命。宇宙包含许多心智；他们永远无法相遇。'},
+  'u1-u6':{en:'Same physics, different economics, different fate. Cheap compute compresses the entire substrate transition into a century.', zh:'相同物理、不同经济、不同命运。廉价算力将整个基底转换压缩到一个世纪。'},
+  'u2-u3':{en:'Two failure modes: too much order (Crystal-Cold) and too much energy (Hot-Mutation). Life lives in the narrow middle.', zh:'两种失败模式：过度有序（冷晶）与过度能量（热突变）。生命栖居于狭窄中段。'},
+};
+function getTakeaway(a, b){
+  const k = `${a}-${b}`, k2 = `${b}-${a}`;
+  return CMP_TAKEAWAYS[k] || CMP_TAKEAWAYS[k2] || {
+    en:`These two universes differ along ${UNIVERSES.find(u=>u.id===a).name.en}\'s dominant axis. The takeaway: rules don\'t just shape physics — they shape what kind of stories are tellable.`,
+    zh:`这两个宇宙沿${UNIVERSES.find(u=>u.id===a).name.zh}的主轴差异显著。结论：规则不只塑造物理 —— 它们决定什么样的故事可以被讲述。`
+  };
+}
+function renderCmpPickers(){
+  const lang = isZh()?'zh':'en';
+  const opts = UNIVERSES.map(u=>`<option value="${u.id}">${u.name[lang]}</option>`).join('');
+  const a = document.getElementById('cmp-a'), b = document.getElementById('cmp-b');
+  const ca = a.value || 'u1', cb = b.value || 'u6';
+  a.innerHTML = opts; b.innerHTML = opts;
+  a.value = ca; b.value = cb;
+  a.onchange = renderCmp; b.onchange = renderCmp;
+}
+function renderCmp(){
+  const lang = isZh()?'zh':'en';
+  const a = document.getElementById('cmp-a').value, b = document.getElementById('cmp-b').value;
+  const ua = UNIVERSES.find(u=>u.id===a), ub = UNIVERSES.find(u=>u.id===b);
+  document.getElementById('cmp-table').innerHTML = CMP_AXES.map(ax=>{
+    const va = ax.get ? ax.get(ua) : (lang==='zh' ? ax.mZh[a] : ax.m[a]);
+    const vb = ax.get ? ax.get(ub) : (lang==='zh' ? ax.mZh[b] : ax.m[b]);
+    return `<div class="cmp-row">
+      <div class="cmp-cell a">${va}</div>
+      <div class="cmp-cell label">${ax.k[lang]}</div>
+      <div class="cmp-cell b">${vb}</div>
+    </div>`;
+  }).join('');
+  const t = getTakeaway(a, b);
+  document.getElementById('cmp-takeaway').innerHTML = `
+    <h5>${lang==='zh'?'结论':'Takeaway'}</h5>
+    <p>"${t[lang]}"</p>
+  `;
+}
+
+/* ════════════════════════ INIT ════════════════════════ */
+applyLang(localStorage.getItem('su-lang') || 'en');
+
+const io = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting && e.target.classList.add('in')), {threshold:.12});
+document.querySelectorAll('.section-head, .rules-stage, .gen-stage, .evo-stage, .obs-stage, .cmp-stage').forEach(el=>{
+  el.classList.add('fadeup'); io.observe(el);
+});
+</script>
+</body>
+</html>
